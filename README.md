@@ -182,3 +182,61 @@ sudo nmap --script vuln -p 21,22,23,25,80,139,445,1524,3632,6667 192.168.56.101 
     ├── parse_scan_results.py                  # Python scan parser & summary generator
     └── generate_docx_report.py                # Python generator for the Word report
 ```
+
+## Output Screenshots
+
+Below are the terminal output screenshots generated from each phase of the Nmap port security audit against 192.168.56.101 (Metasploitable 2) from 192.168.56.102 (Kali Linux).
+
+1. Network Host Discovery (ARP / Ping Sweep)
+Command: sudo nmap -sn -PR 192.168.56.0/24 -oN scans/01_network_host_discovery.nmap
+Summary: 256 IP addresses scanned in 4.12s — 4 hosts up (192.168.56.1, 192.168.56.100, 192.168.56.101, 192.168.56.102).
+
+Preview unavailable
+
+2. Fast TCP SYN Stealth Scan (Top 1000 Ports)
+Command: sudo nmap -sS -v -T4 192.168.56.101 -oN scans/02_tcp_syn_stealth_scan.nmap
+Summary: 23 open TCP ports discovered (977 closed, reset) in 2.14s.
+
+Preview unavailable
+
+3. Full 65,535 TCP Port Scan
+Command: sudo nmap -sS -p- -T4 192.168.56.101 -oN scans/03_tcp_full_port_scan.nmap
+Summary: 30 open TCP ports discovered (65,505 closed, reset) in 90.12s, uncovering extra services including 3632/tcp (distcc), 6697/tcp (ircs-u), 8787/tcp (msgsrvr), and high RPC ports.
+
+Preview unavailable
+
+4. TCP Service Version & OS Detection
+Command: sudo nmap -sS -sV -O -A -p 21,22,23,25,53,80,111,139,445,512,513,514,1099,1524,2049,2121,3306,3632,5432,5900,6000,6667,8009,8180 192.168.56.101 -oN scans/04_tcp_service_os_detection.nmap
+Summary: Fingerprinted service versions on 24 TCP ports and identified OS as Linux 2.6.9 - 2.6.33 (cpe:/o:linux:linux_kernel:2.6) in 95.34s.
+
+Preview unavailable
+
+5. UDP Top 50 Ports Scan
+Command: sudo nmap -sU --top-ports 50 -v -T4 192.168.56.101 -oN scans/05_udp_top_ports_scan.nmap
+Summary: 5 open (53, 111, 137, 161, 2049) and 4 open|filtered (67, 68, 69, 138) UDP ports (41 closed) in 68.32s.
+
+Preview unavailable
+
+6. UDP Service Version Detection
+Command: sudo nmap -sU -sV -p 53,69,111,137,161,2049 192.168.56.101 -oN scans/06_udp_service_version_scan.nmap
+Summary: Confirmed 6 open UDP services in 103.11s, including BIND 9.4.2 (53), Linux TFTP (69), rpcbind 2 (111), Samba smbd (137), SNMPv1 with default community public (161), and NFS 2-4 (2049).
+
+Preview unavailable
+
+7. NSE Vulnerability Audit
+Command: sudo nmap --script vuln -p 21,22,23,25,80,139,445,1524,3632,6667 192.168.56.101 -oN scans/07_nse_vulnerability_audit.nmap
+Summary: Flagged critical issues in 108.45s:
+21/tcp — vsFTPd 2.3.4 Backdoor (CVE-2011-2523) — VULNERABLE (Exploitable)
+80/tcp — Slowloris DoS (CVE-2007-6750) — LIKELY VULNERABLE
+445/tcp — Samba username map script RCE (CVE-2007-2447) — VULNERABLE (Exploitable)
+1524/tcp — Direct Root Bindshell — CRITICAL
+3632/tcp — DistCC Daemon Command Execution (CVE-2004-2687) — VULNERABLE (Exploitable)
+6667/tcp — UnrealIRCd 3.2.8.1 Backdoor (CVE-2010-2075) — VULNERABLE (Exploitable)
+
+Preview unavailable
+
+8. Python XML Parser Summary Report
+Command: python3 scripts/parse_scan_results.py scans/full_lab_audit.xml
+Summary: Automated summary table generated from full_lab_audit.xml listing 20 open ports (TCP: 14, UDP: 6) on 192.168.56.101 (metasploitable.localdomain).
+
+Preview unavailable
